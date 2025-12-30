@@ -10,7 +10,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color primaryColor = Color(0xFF3F51B5); // Classic Android Blue
+    const Color primaryColor = Color(0xFF009688); // Teal for Improved UI
 
     return MaterialApp(
       title: 'HelloAndroid',
@@ -20,6 +20,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: primaryColor,
           primary: primaryColor,
+
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: primaryColor,
@@ -42,6 +43,12 @@ class MyApp extends StatelessWidget {
         textTheme: const TextTheme(
           bodyLarge: TextStyle(fontSize: 24, color: Colors.black),
           bodyMedium: TextStyle(fontSize: 18, color: Colors.black),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: true,
+          fillColor: Color(0xFFF5F5F5),
+          border: OutlineInputBorder(),
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
       home: const SplashScreen(), // Start with Splash Screen
@@ -75,14 +82,14 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF3F51B5), // Classic Android Blue background
+      backgroundColor: const Color(0xFF009688), // Teal background
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Android Logo
-            Image.network(
-              'https://img.icons8.com/color/1200/android-os.jpg',
+            Image.asset(
+              'assets/icon.png',
               height: 150,
               width: 150,
             ),
@@ -117,55 +124,95 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  // Controller for the EditText (TextField)
+  final TextEditingController _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF3F51B5), // Classic Android Blue
+        leading: const Icon(Icons.face, color: Colors.white), // Face icon
         title: const Text(
           'HelloAndroid',
           style: TextStyle(fontWeight: FontWeight.normal),
         ),
-        automaticallyImplyLeading: false, // Remove back button/leading icon
       ),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Welcome to Android\nDevelopment!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 24,
-                color: Colors.black,
-                fontWeight: FontWeight.normal,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Android Robot Image
+              Image.network(
+                'https://toppng.com/uploads/preview/android-logo-clear-background-11659002446hrvfwe06ho.png',
+                height: 120,
+                fit: BoxFit.contain,
               ),
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: () {
-                // Keep the navigation for now, or just empty
-                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Button Clicked!')),
-                  );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE0E0E0), // Light grey like the image
-                foregroundColor: Colors.black, // Black text
-                elevation: 2,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero, // Rectangular button
+              const SizedBox(height: 24),
+              const Text(
+                'Welcome to Android\nDevelopment!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 24,
+                  color: Colors.black,
+                  fontWeight: FontWeight.normal,
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
               ),
-              child: const Text(
-                'Click Me',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
+              const SizedBox(height: 24),
+
+              // EditText (TextField)
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Enter your name',
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+
+
+
+              ElevatedButton(
+                onPressed: () {
+                  final String name = _nameController.text;
+                  if (name.isNotEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Hello, $name')),
+                    );
+                    
+                    // Navigate to Second Activity (Intent)
+                    // We delay slightly so the user sees the Toast, then navigate.
+                    Future.delayed(const Duration(milliseconds: 500), () {
+                      if (context.mounted) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => SecondPage(message: 'Hello, $name'),
+                          ),
+                        );
+                      }
+                    });
+
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please enter your name')),
+                    );
+                  }
+                },
+                child: const Text(
+                  'Click Me',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -173,7 +220,9 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 
 class SecondPage extends StatelessWidget {
-  const SecondPage({super.key});
+  const SecondPage({super.key, this.message = 'Second Activity'});
+  
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +233,7 @@ class SecondPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Second Activity'),
+        title: Text(message), // Show the passed message in AppBar
       ),
       body: Column(
         children: [
@@ -203,16 +252,16 @@ class SecondPage extends StatelessWidget {
                   child: ListTile(
                     leading: CircleAvatar(
                       backgroundColor: Colors.transparent,
-                      child: Image.network(
-                        'https://developer.android.com/static/images/brand/android-head_3D.png',
+                      child: Image.asset(
+                        'assets/icon.png',
                         fit: BoxFit.contain,
                       ),
                     ),
                     title: Text(
-                        items[index],
+                      items[index],
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
-                    subtitle: Text('Description of Items #${index + 1}'),
+                    subtitle: Text('Description of Items ${index + 1}'),
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('Selected: ${items[index]}')),
